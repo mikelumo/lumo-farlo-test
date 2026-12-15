@@ -4,3 +4,244 @@ body {
         "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
         "Segoe UI Symbol";
 }
+body.post-type-archive-show,
+body.single-show {
+    margin: 0;
+    background: #f7f6f2;
+    color: #211e25;
+    font-family: "Manrope", system-ui, sans-serif;
+    line-height: 1.6;
+}
+
+.shows-archive,
+.show-detail {
+    box-sizing: border-box;
+    width: min(100%, 1500px);
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 6rem) clamp(1rem, 4vw, 3.5rem);
+}
+
+.shows-intro {
+    margin-bottom: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.shows-intro h1,
+.show-detail h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+}
+
+.shows-intro p {
+    margin: 0.85rem 0 0;
+    color: #56515e;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.shows-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.show-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dedbe2;
+    border-radius: 1rem;
+}
+
+.show-card__art,
+.show-detail__art {
+    display: grid;
+    place-items: center;
+    background: #24212a;
+    color: #fff;
+}
+
+.show-card__art {
+    aspect-ratio: 2 / 1;
+}
+
+.show-card__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.show-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.show-card h2 {
+    margin: 0;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+
+.show-card h2 a,
+.show-detail__back {
+    color: inherit;
+    text-underline-offset: 0.2em;
+}
+
+.show-card__details,
+.show-detail__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.show-card__details dt,
+.show-detail__dates dt {
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: #56515e;
+}
+
+.show-card__details dd,
+.show-detail__dates dd {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.show-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 1rem;
+    border-radius: 0.5rem;
+    background: #312347;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+}
+
+.show-card .show-button {
+    margin-top: auto;
+}
+
+.show-button:hover {
+    background: #50386d;
+    color: #fff;
+}
+
+.shows-archive a:focus-visible,
+.show-detail a:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid #7852a5;
+    outline-offset: 4px;
+}
+
+.shows-archive .pagination {
+    margin-top: 2rem;
+}
+
+.shows-archive .page-numbers {
+    display: inline-block;
+    padding: 0.4rem 0.65rem;
+    color: inherit;
+}
+
+.shows-archive .page-numbers.current {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.show-detail {
+    max-width: 1100px;
+}
+
+.show-detail__header {
+    margin-top: 1.5rem;
+}
+
+.show-detail__art {
+    overflow: hidden;
+    min-height: 8rem;
+    border-radius: 1rem;
+}
+
+.show-detail__art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.show-detail__description {
+    max-width: 68ch;
+    margin-top: 2rem;
+}
+
+.show-detail__description img {
+    max-width: 100%;
+    height: auto;
+}
+
+.show-detail__booking ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 950px) {
+    .shows-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .shows-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .show-button { transition: none; }
+}
+
+@font-face {
+    font-family: "Manrope";
+    src: url("./manrope.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+.show-card__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+    margin: 0.65rem 0 0;
+    font-size: 0.875rem;
+    color: #494452;
+}
+
+.show-card__price {
+    margin: 0.2rem 0 1rem;
+    font-size: 0.8125rem;
+    color: #56515e;
+}
+
+.show-card__price:last-child {
+    margin-bottom: 0;
+}
+
+.show-detail__description a {
+    color: #50386d;
+    text-underline-offset: 0.18em;
+}
+
+.show-detail__booking {
+    margin-top: 1.5rem;
+}

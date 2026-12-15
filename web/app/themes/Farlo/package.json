@@ -1,0 +1,14 @@
+{
+  "name": "farlo-shows-theme",
+  "private": true,
+  "scripts": {
+    "build": "sass --no-source-map src/assets/scss/styles.scss dist/theme.css",
+    "watch": "sass --watch --no-source-map src/assets/scss/styles.scss dist/theme.css",
+    "prebuild": "mkdir -p dist && cp node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2 dist/manrope.woff2 && cp node_modules/@fontsource-variable/manrope/LICENSE dist/manrope-LICENSE",
+    "prewatch": "npm run prebuild"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "sass": "1.109.0"
+  }
+}
