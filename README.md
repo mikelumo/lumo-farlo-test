@@ -1,148 +1,75 @@
-# Farlo Technical Developer Test
+# Farlo Technical Test
 
-Congratulations on reaching the next stage of Farlo's interview process.  
-This technical test is designed to give us insight into how you approach real-world WordPress development: environment setup, code structure, data handling, and technical decision-making.
+A local WordPress catalogue of London theatre shows, built on Farlo’s starter theme. The custom plugin handles the import, and the theme handles the archive and individual show pages.
 
-Please read this README carefully before starting. Your submission **must work from scratch** by following the steps below.
+## Set up from scratch
 
----
+1. Install DDEV and a supported Docker provider. On Windows 11 Home, I used Ubuntu in WSL2 with Docker CE.
+2. Clone this repository or extract the submission ZIP. Open a terminal in the project folder.
+3. Run `ddev start`. The startup hooks generate the local `.env` and install WordPress and the PHP dependencies through Composer inside DDEV.
+4. Open the local URL printed by DDEV and complete the WordPress installation. Use local admin credentials.
+5. In WordPress, go to **Appearance → Themes** and activate the **Farlo** theme. Then go to **Plugins → Installed Plugins** and activate **Farlo Shows**. You can also activate both from the project folder:
 
-## Overview
+   ```bash
+   ddev wp theme activate Farlo
+   ddev wp plugin activate farlo-shows
+   ```
 
-You will be working with a provided WordPress and DDEV setup and a starter theme.
+6. Build the front-end assets and import the shows using the commands below.
+7. Open `/shows/` on the local site. Click a show title to open its detail page.
 
-Your task is to configure the local environment, complete the technical requirements outlined in the test brief, and submit your solution in a clean, reproducible state.
+The default local URL is `https://lumo-farlo-test.ddev.site`. If that project name is already in use, run `ddev config --project-name=your-unique-name` before starting and use the URL DDEV prints.
 
-[**Full test brief**](https://docs.google.com/document/d/1J7u44W7UJYjCa8UNuMvoT5Vw6k-WYHCmJBlEe8VoQkk/edit?usp=sharing)
+## Build the front-end assets
 
----
+Run these commands from the project folder:
 
-## Prerequisites
+```bash
+ddev exec --dir /var/www/html/web/app/themes/Farlo npm ci --ignore-scripts
+ddev exec --dir /var/www/html/web/app/themes/Farlo npm run build
+```
 
-Before you begin, make sure you have the following installed locally:
+The build compiles SCSS to `dist/theme.css` and copies the local Manrope font and its licence into `dist/`. DDEV supplies Node.js, and the npm lockfile pins the dependencies. For live SCSS compilation during development:
 
-- Composer  
-- Docker  
-- DDEV  
-- Node.js (LTS recommended)  
-- Gulp  
-- direnv  
+```bash
+ddev exec --dir /var/www/html/web/app/themes/Farlo npm run watch
+```
 
-You should be comfortable using the terminal and running CLI-based tooling.
+I used Sass directly because the two views only need a stylesheet and a local font. The archive and single show pages work without custom JavaScript.
 
----
+## Run the importer
 
-## Pre-setup (Important)
+```bash
+ddev wp farlo shows import
+```
 
-Before starting the project, you **must update the project naming** in the following files:
+To try a small batch first:
 
-- `/.ddev/config.yaml`  
+```bash
+ddev wp farlo shows import --limit=3
+```
 
-This ensures consistency across the local environment, theme assets, and tooling.
+The importer reads the Official London Theatre API in pages. It stores each remote show ID in `_olt_show_id` and uses that ID on repeat runs to update the same WordPress post. It also reuses local image attachments by remote media ID. A failed listing page or show save makes the command report an error. An image failure is reported separately, so the show can still be saved and displayed with an artwork fallback.
 
----
+## Design choices
 
-## Initial Environment Setup
+I wanted the catalogue to feel easy to browse. The theatre artwork already gives each show its own personality, so I kept the layout quiet and put the title, dates and booking link in consistent places. I used Manrope for a clean rhythm across the headings and cards. The grid gives you enough to choose what to open. The individual page gives the description room to breathe and makes booking easy to find.
 
-Open a terminal in the project root and run:
+## Data and trade-offs
 
-`ddev config`
+- The importer stores opening and end dates in `YYYY-MM-DD` format. It uses the booking-until date first, then falls back to the closing date. Both dates are refreshed on repeat imports.
+- Booking links come from `show_ticket_urls` when available, with `alternative_ticketing_url` as a fallback. Shows without a valid booking link have no booking button.
+- I couldn’t verify numeric minimum prices in the supplied feed samples. The grid displays **Price unavailable** in place of a minimum price. This is a limitation of the submission against the grid requirement.
+- One media record returned HTTP 401 during testing. The listing still imported, and the importer reports the inaccessible image as a warning.
+- The importer leaves existing listings in place when they disappear from the feed. I’d agree on an archive policy before automating removals.
 
-When prompted:
+## What I verified
 
-- Change the project name from the default to your chosen project name  
-- Accept the remaining defaults unless you have a strong reason not to  
+- A three-show batch reused the same WordPress post IDs on a second run.
+- A full rerun processed 182 listings and created no duplicates.
+- I changed both dates on a local post and confirmed that a rerun restored the dates from the feed.
+- I opened the archive and the single show page in the browser with real imported data.
 
-This step configures DDEV correctly for your local setup.
+## What I’d do before launch
 
----
-
-## Setting Up WordPress Locally
-
-Once the environment is configured, run:
-
-`ddev start`
-
-On first run, this will:
-
-- Start the Docker containers  
-- Set up the local database  
-- Generate a local `.env` file from `.env.example` using DDEV defaults  
-- Install WordPress via Composer  
-- Check out the Farlo starter theme  
-
-Wait for this process to complete before proceeding.
-
----
-
-## Front-end Tooling
-
-The starter theme includes source files under `src/assets/` (SCSS, JavaScript and media).
-
-You are expected to:
-
-- Set up your own front-end build pipeline (Gulp is recommended)  
-- Compile assets into a sensible output location (e.g. `dist/`)  
-- Add appropriate scripts to `package.json` (build, watch, etc.)  
-- Document how to run your build process in your README  
-
-We are assessing **pragmatic decisions and clarity**, not the complexity of the tooling.
-
----
-
-## Accessing the Site
-
-After `ddev start` completes, DDEV will output the local site URL.
-
-You can also run:
-
-`ddev launch`
-
-to open the site in your browser.
-
----
-
-## Completing the Test
-
-Once your environment is running:
-
-- Follow the requirements outlined in the Farlo Technical Developer Test brief  
-- Implement the importer and front-end templates as described  
-
-Your solution should be:
-
-- Incremental  
-- Idempotent  
-- Free of PHP warnings and notices  
-- Reasonably performant and production-minded  
-
----
-
-## Submission Requirements
-
-Your final submission must include:
-
-- Your completed code (GitHub repository link or zip file)  
-- A README.md that clearly explains:
-  - How to set up the project from scratch  
-  - How to run the importer  
-  - How to build front-end assets  
-  - Any assumptions or trade-offs you made  
-- Any additional notes you feel are relevant  
-
-Optional but encouraged:
-
-- A short commit history showing your working process  
-- A brief “What I’d do next if this were going live” section (for example: performance, caching, monitoring)
-
----
-
-## Time Guidance
-
-Please aim to spend **no more than 3–4 hours** on this task.
-
-We value clarity, reliability, and good technical judgment over excessive scope.
-
-Good luck — we look forward to reviewing your work.
-
-— Farlo
+I’d confirm the pricing source and listing expiry rules with the data provider. I’d schedule imports, prevent overlapping runs, and alert on persistent failures. With real traffic and import timings, I’d decide where caching would help and measure it before adding more infrastructure.

@@ -1,4 +1,4 @@
-name: FarloDevTechnicalTest
+name: lumo-farlo-test
 type: wordpress
 docroot: web
 php_version: "8.3"
@@ -14,8 +14,10 @@ hooks:
   pre-start:
     - exec-host: chmod +x .ddev/commands/web/*.sh .ddev/scripts/*.sh || true
   post-start:
-    - exec-host: .ddev/commands/web/install.sh
+    - exec-host: bash .ddev/scripts/render-env.sh
+    - exec: composer install --no-interaction
 composer_version: "2"
+nodejs_version: "24"
 web_environment: []
 corepack_enable: false
 
